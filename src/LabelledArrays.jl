@@ -1,7 +1,7 @@
 module LabelledArrays
 
 using LinearAlgebra: LinearAlgebra
-using StaticArrays: StaticArrays, MArray, SArray, Size, SOneTo, StaticArray, StaticVector, SVector, @SVector
+using StaticArrays: StaticArrays, MArray, SArray, Size, SOneTo, StaticArray, StaticVector
 using ArrayInterface: ArrayInterface
 import RecursiveArrayTools, PreallocationTools, ForwardDiff
 
@@ -156,7 +156,10 @@ export SLArray, LArray, SLVector, LVector, @SLVector, @LArray, @LVector, @SLArra
 export @SLSliced, @LSliced
 
 export symbols, dimSymbols, rowSymbols, colSymbols
-export subset
+
+@static if VERSION >= v"1.11"
+    eval(Expr(:public, :subset))
+end
 
 include("precompilation.jl")
 

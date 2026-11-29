@@ -128,20 +128,16 @@ julia> z.a
  4
 ```
 
-Creating subsets is supported by function `subset`.
-It differs from slicing via `[]` by retaining the labels, instead of returning an Array.
-
+Use `LabelledArrays.subset` to select entries in the requested order and keep
+their labels. Integer positions refer to the order of `symbols(x)`.
 
 ```julia
-julia> zs = SLVector(a=1.0,b=2.0,c=3.0);
-julia> zsSub = subset(zs, (:c,:a))
-2-element SLArray{Tuple{2},Float64,1,2,(:c, :a)}:
- 3.0
- 1.0
-julia> zs[[:c,:a]]
-2-element Array{Float64,1}:
- 3.0
- 1.0
+julia> x = SLVector(a = 1, b = 2, c = 3);
+
+julia> selected = LabelledArrays.subset(x, (:c, :a));
+
+julia> (symbols(selected), Tuple(selected))
+((:c, :a), (3, 1))
 ```
 
 ## LArrays

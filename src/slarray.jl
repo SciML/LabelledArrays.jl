@@ -379,46 +379,8 @@ function Base.reshape(
     return SLArray{S, T, N, L, Syms}(reshape(x.__x, ax))
 end
 
-"""
-    subset(::SLArray, indicesTuple)
-
-Creates a new SLArray containing only the given indices.
-The indices are given as a Tuple of symbols or a Tuple of Integer positions.
-
-Note, that this differs from subsetting a Labelled array by getindex or `[]`
-by retaining the labels, instead of returning an Array.
-
-It works with vectors and arrays, where each element is labelled, but not for 
-complex cases, where a label refers to several items.
-
-For example:
-
-    zs = SLVector(a=1, b=2, c=3)
-    zsSub = subset(zs, (:c,:a))
-    zsSub = subset(zs, Val((:c,:a))) # type safe version using Val()
-
-    zsSub = subset(zs, (3,1))
-    zsSub = subset(zs, @SVector[:c,:a]) # @SVector from StaticArrays
-    zsSub = subset(zs, @SVector[3,1])
-    zsSub = subset(zs, SLVector(i1=:c,i2=:a))
-    zsSub = subset(zs, SLVector(i1=3,i2=1))
-"""
-@inline subset(lvec::SLArray, s::Tuple{N,Symbol}) where N = subset(lvec, Val(s))
-@inline function subset(lvec::SLArray{S,T,N,L,Syms}, ::Val{SymSub}) where {S,T,N,L,Syms,SymSub}
-  subArr = lvec[SVector(SymSub)]
-  #SLVector(NamedTuple{SymSub}(subArr)) # not type stable
-  SLArray{Tuple{length(SymSub)},T,1,length(SymSub),SymSub}(subArr)
+function _subset(x::SLArray{S, T}, ::Val{labels}) where {S, T, labels}
+    values = map(label -> x[Val(label)], labels)
+    n = length(labels)
+    return SLArray{Tuple{n}, T, 1, n, labels}(values)
 end
-
-@inline subset(lvec::SLArray, s::Tuple{N,I}) where {N,I<:Integer} = subsetInt(lvec, Val(s))
-@inline function subsetInt(lvec::SLArray{S,T,N,L,Syms}, ::Val{SymSub}) where {S,T,N,L,Syms,SymSub}
-  symb = Syms[collect(SymSub)]
-  subArr = lvec[SVector(symb)]
-  SLArray{Tuple{length(SymSub)},T,1,length(SymSub),symb}(subArr)
-end
-
-@inline subset(lvec::SLArray{S,T,N,L,Syms}, ::Tuple{}) where {S,T,N,L,Syms} = 
-  SLArray{Tuple{0},T,1,0,()}( @SVector T[] )
-
-
-# for providing indices as SVector or SLVector see larrays.jl

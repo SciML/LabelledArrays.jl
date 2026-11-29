@@ -33,3 +33,9 @@ The `symbols(::SLArray)` function returns a tuple of array labels.
 ```@docs
 symbols(::SLArray)
 ```
+
+## Selecting labelled entries
+
+```@docs
+LabelledArrays.subset
+```

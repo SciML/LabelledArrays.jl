@@ -437,37 +437,58 @@ function RecursiveArrayTools.recursive_unitless_eltype(
     return LArray{typeof(one(T)), N, D, Syms}
 end
 
+"""
+    LabelledArrays.subset(x, selector)
 
-@inline subset(lvec::LArray, s::Tuple{N,Symbol}) where N = subset(lvec, Val(s))
-@inline function subset(lvec::LArray{T,N,D,Syms}, ::Val{SymSub}) where {T,N,D,Syms,SymSub}
-  subArr = lvec[SVector(SymSub)]
-  #SLVector(NamedTuple{SymSub}(subArr)) # not type stable
-  LArray{T,1,D,SymSub}(subArr)
+Project an `SLArray` or `LArray` onto the selected labels, returning a
+one-dimensional labelled array in selector order. An `LArray` result has
+its own vector storage.
+
+Use a tuple, `SVector`, or `SLVector` of symbols or integer positions. Integer
+positions are 1-based ordinals in `symbols(x)`. For inference with known labels,
+use `Val(labels)` with a tuple of symbols.
+
+Duplicate labels, labels for slices, and `Val` selectors containing anything
+other than a tuple of symbols raise `ArgumentError`.
+
+```jldoctest
+julia> using LabelledArrays
+
+julia> x = SLVector(a = 1, b = 2, c = 3);
+
+julia> selected = LabelledArrays.subset(x, (3, 1));
+
+julia> (symbols(selected), Tuple(selected))
+((:c, :a), (3, 1))
+```
+"""
+function subset(x::Union{SLArray, LArray}, labels::Tuple{Vararg{Symbol}})
+    return subset(x, Val(labels))
 end
 
-@inline subset(lvec::LArray, s::Tuple{N,I}) where {N,I<:Integer} = subsetInt(lvec, Val(s))
-@inline function subsetInt(lvec::LArray{T,N,D,Syms}, ::Val{SymSub}) where {T,N,D,Syms,SymSub}
-  symb = Syms[collect(SymSub)]
-  subArr = lvec[SVector(symb)]
-  LArray{T,1,D,symb}(subArr)
+function subset(x::Union{SLArray, LArray}, positions::Tuple{Integer, Vararg{Integer}})
+    names = symbols(x)
+    return subset(x, Val(map(i -> names[i], positions)))
 end
 
-@inline subset(lvec::LArray{T,N,D,Syms}, ::Tuple{}) where {T,N,D,Syms} = 
-  LArray{T,1,D,()}(@SVector T[])
-
-
-function subset(lvec::Union{SLArray,LArray}, ind::SVector{N,I}) where {N,I <: Integer}
-  labels = symbols(lvec)[ind]
-  subset(lvec,labels)
+function subset(
+        x::Union{SLArray, LArray},
+        selector::Union{StaticArrays.SVector, SLArray{<:Any, <:Any, 1}}
+    )
+    return subset(x, Tuple(selector))
 end
-subset(lvec::Union{SLArray,LArray}, labels::SVector{N,T}) where {N,T <: Symbol} =
-  subset(lvec,Tuple(labels))
-subset(lvec::Union{SLArray,LArray}, labels::SLArray{T,Symbol,1,N,Sym}) where {T,N,Sym} =
-  subset(lvec,Tuple(labels))
-function subset(lvec::Union{SLArray,LArray}, ind::SLArray{T,I,1,N,Sym}) where {T,I<:Integer,N,Sym} 
-  labels = symbols(lvec)[ind]
-  subset(lvec,Tuple(labels))
-end  
 
+function subset(x::Union{SLArray, LArray}, selector::Val{labels}) where {labels}
+    labels isa Tuple{Vararg{Symbol}} ||
+        throw(ArgumentError("subset requires a tuple of symbols in Val"))
+    allunique(labels) || throw(ArgumentError("subset requires distinct labels"))
+    mapping = symnames(typeof(x))
+    if mapping isa NamedTuple && !all(label -> mapping[label] isa Union{Integer, CartesianIndex}, labels)
+        throw(ArgumentError("subset requires each selected label to name one element"))
+    end
+    return _subset(x, selector)
+end
 
- 
+function _subset(x::LArray{T}, ::Val{labels}) where {T, labels}
+    return LArray{labels}(T[x[label] for label in labels])
+end
