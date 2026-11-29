@@ -1,18 +1,49 @@
 name = "LabelledArrays"
 uuid = "2ee39098-c373-598a-b85f-a56591580800"
 authors = ["Chris Rackauckas <accounts@chrisrackauckas.com>"]
-version = "v0.7.1"
+version = "1.20.5"
 
 [deps]
-StaticArrays = "90137ffa-7385-5640-81b9-e52037218182"
+ArrayInterface = "4fba245c-0d91-5ea0-9b3e-6abc04ee57a9"
+ChainRulesCore = "d360d2e6-b24c-11e9-a2a3-2a2ae2dbcce4"
+ForwardDiff = "f6369f11-7733-5829-9624-2563aa707210"
 LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
+MacroTools = "1914dd2f-81c6-5fcd-8719-6d5c9610ff09"
+PreallocationTools = "d236fae5-4411-538c-8e31-a6e3d9e00b46"
+PrecompileTools = "aea7be01-6a6a-4083-8856-8a6e6704d82a"
+RecursiveArrayTools = "731186ca-8d62-57ce-b412-fbd966d074cd"
+StaticArrays = "90137ffa-7385-5640-81b9-e52037218182"
 
 [compat]
-julia = "1"
+AllocCheck = "0.2"
+ArrayInterface = "7.25"
+ChainRulesCore = "1.26"
+ChainRulesTestUtils = "1"
+ForwardDiff = "1.1"
+InteractiveUtils = "1"
+LinearAlgebra = "1"
+MacroTools = "0.5.16"
+OrdinaryDiffEq = "7"
+PreallocationTools = "1.2"
+PrecompileTools = "1.2.1"
+RecursiveArrayTools = "4"
+SafeTestsets = "0.1"
+SciMLBase = "3"
+SciMLTesting = "2.4"
+StaticArrays = "1.9.18"
+Test = "1"
+julia = "1.10"
 
 [extras]
-Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
+AllocCheck = "9b6a8646-10ed-4001-bbdc-1d2f46dfbb1a"
+ChainRulesTestUtils = "cdddcdb0-9152-4a09-a978-84456f9df70a"
+InteractiveUtils = "b77e0a4c-d291-57a0-90e8-8db25a27a240"
 OrdinaryDiffEq = "1dea7af3-3e70-54e6-95c3-0bf5283fa5ed"
+RecursiveArrayTools = "731186ca-8d62-57ce-b412-fbd966d074cd"
+SafeTestsets = "1bc83da4-3b8d-516f-aca4-4fe02f6d838f"
+SciMLBase = "0bca4576-84f4-4d90-8ffe-ffa030f20462"
+SciMLTesting = "09d9d899-5365-40a9-917a-5f67fddea283"
+Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
 
 [targets]
-test = ["Test", "OrdinaryDiffEq"]
+test = ["Test", "OrdinaryDiffEq", "InteractiveUtils", "ChainRulesTestUtils", "AllocCheck", "SciMLBase", "SafeTestsets", "SciMLTesting"]
