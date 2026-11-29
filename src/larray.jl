@@ -444,12 +444,13 @@ Project an `SLArray` or `LArray` onto the selected labels, returning a
 one-dimensional labelled array in selector order. An `LArray` result has
 its own vector storage.
 
-Use a tuple, `SVector`, or `SLVector` of symbols or integer positions. Integer
-positions are 1-based ordinals in `symbols(x)`. For inference with known labels,
-use `Val(labels)` with a tuple of symbols.
+Use a tuple, `SVector`, or `SLVector` containing only symbols or only non-Boolean
+integers. Integer positions are 1-based ordinals in `symbols(x)`. For inference
+with known labels, use `Val(labels)` with a tuple of symbols.
 
-Duplicate labels, labels for slices, and `Val` selectors containing anything
-other than a tuple of symbols raise `ArgumentError`.
+Invalid selector elements, duplicate labels, labels for slices, and `Val`
+selectors containing anything other than a tuple of symbols raise
+`ArgumentError`.
 
 ```jldoctest
 julia> using LabelledArrays
@@ -467,6 +468,8 @@ function subset(x::Union{SLArray, LArray}, labels::Tuple{Vararg{Symbol}})
 end
 
 function subset(x::Union{SLArray, LArray}, positions::Tuple{Integer, Vararg{Integer}})
+    any(i -> i isa Bool, positions) &&
+        throw(ArgumentError("subset does not accept Boolean positions"))
     names = symbols(x)
     labels = map(i -> names[i], positions)
     if symnames(typeof(x)) isa Tuple{Vararg{Symbol}} && allunique(labels)
@@ -480,6 +483,10 @@ function subset(
         selector::Union{StaticArrays.SVector, SLArray{<:Any, <:Any, 1}}
     )
     return subset(x, Tuple(selector))
+end
+
+function subset(::Union{SLArray, LArray}, ::Union{Tuple, AbstractVector})
+    throw(ArgumentError("subset requires a tuple, SVector, or SLVector of symbols or non-Boolean integers"))
 end
 
 function subset(x::Union{SLArray, LArray}, selector::Val{labels}) where {labels}

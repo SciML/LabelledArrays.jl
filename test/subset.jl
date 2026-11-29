@@ -66,6 +66,27 @@ using LabelledArrays, DataFrames, StaticArrays, Test
         end
     end
 
+    @testset "Invalid selector elements" begin
+        for metadata in ((:a, :b), (a = 1, b = 2))
+            for source in (LArray{metadata}([11, 22]), SLArray{Tuple{2}, metadata}((11, 22)))
+                for indices in ((true,), (false,), (3, true), (:a, 2), (1.0,), (CartesianIndex(1),))
+                    n = length(indices)
+                    T = n == 1 ? typeof(only(indices)) : Any
+                    selectors = (
+                        indices, SVector{n, T}(indices),
+                        SLArray{Tuple{n}, T, 1, n, (:i, :j)[1:n]}(indices),
+                        T[indices...],
+                    )
+                    for selector in selectors
+                        @test_throws ArgumentError LabelledArrays.subset(source, selector)
+                    end
+                end
+                @test_throws ArgumentError LabelledArrays.subset(source, Val((true,)))
+                @test_throws ArgumentError LabelledArrays.subset(source, Val((:a, 2)))
+            end
+        end
+    end
+
     @testset "Mutable subsets have independent vector storage" begin
         for backing in ([11 33; 22 44], view([11, 22, 33, 44, 55], 1:4), MVector(11, 22, 33, 44))
             @testset "$(typeof(backing))" begin
