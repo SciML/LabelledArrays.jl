@@ -54,6 +54,18 @@ using LabelledArrays, DataFrames, StaticArrays, Test
         end
     end
 
+    @testset "Integer positions distinguish repeated source labels" begin
+        for make_vector in (LVector, SLVector)
+            source = vcat(make_vector(a = 11), make_vector(a = 22))
+            for selector in ((2,), SVector(2), SLVector(i = 2))
+                result = LabelledArrays.subset(source, selector)
+                @test symbols(result) === (:a,)
+                @test Tuple(result) === (22,)
+            end
+            @test_throws ArgumentError LabelledArrays.subset(source, (1, 2))
+        end
+    end
+
     @testset "Mutable subsets have independent vector storage" begin
         for backing in ([11 33; 22 44], view([11, 22, 33, 44, 55], 1:4), MVector(11, 22, 33, 44))
             @testset "$(typeof(backing))" begin

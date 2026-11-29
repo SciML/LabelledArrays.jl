@@ -468,7 +468,11 @@ end
 
 function subset(x::Union{SLArray, LArray}, positions::Tuple{Integer, Vararg{Integer}})
     names = symbols(x)
-    return subset(x, Val(map(i -> names[i], positions)))
+    labels = map(i -> names[i], positions)
+    if symnames(typeof(x)) isa Tuple{Vararg{Symbol}} && allunique(labels)
+        return _subset(x, Val(labels), positions)
+    end
+    return subset(x, Val(labels))
 end
 
 function subset(
@@ -486,9 +490,9 @@ function subset(x::Union{SLArray, LArray}, selector::Val{labels}) where {labels}
     if mapping isa NamedTuple && !all(label -> mapping[label] isa Union{Integer, CartesianIndex}, labels)
         throw(ArgumentError("subset requires each selected label to name one element"))
     end
-    return _subset(x, selector)
+    return _subset(x, selector, map(Val, labels))
 end
 
-function _subset(x::LArray{T}, ::Val{labels}) where {T, labels}
-    return LArray{labels}(T[x[label] for label in labels])
+function _subset(x::LArray{T}, ::Val{labels}, indices) where {T, labels}
+    return LArray{labels}(T[x[i] for i in indices])
 end

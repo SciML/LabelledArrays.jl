@@ -379,8 +379,8 @@ function Base.reshape(
     return SLArray{S, T, N, L, Syms}(reshape(x.__x, ax))
 end
 
-function _subset(x::SLArray{S, T}, ::Val{labels}) where {S, T, labels}
-    values = map(label -> x[Val(label)], labels)
+function _subset(x::SLArray{S, T}, ::Val{labels}, indices) where {S, T, labels}
+    values = map(i -> x[i], indices)
     n = length(labels)
     return SLArray{Tuple{n}, T, 1, n, labels}(values)
 end
