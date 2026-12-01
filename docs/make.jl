@@ -1,15 +1,26 @@
 using Documenter, LabelledArrays
 
+cp("./docs/Manifest.toml", "./docs/src/assets/Manifest.toml", force = true)
+cp("./docs/Project.toml", "./docs/src/assets/Project.toml", force = true)
+
 include("pages.jl")
 
-makedocs(sitename = "LabelledArrays.jl",
-         authors = "Chris Rackauckas",
-         modules = [LabelledArrays],
-         clean = true, doctest = false,
-         format = Documenter.HTML(analytics = "UA-90474609-3",
-                                  assets = ["assets/favicon.ico"],
-                                  canonical = "https://labelledarrays.sciml.ai/stable/"),
-         pages = pages)
+makedocs(
+    sitename = "LabelledArrays.jl",
+    authors = "Chris Rackauckas",
+    modules = [LabelledArrays],
+    clean = true,
+    doctest = true,
+    checkdocs = :exports,
+    linkcheck = true,
+    format = Documenter.HTML(
+        assets = ["assets/favicon.ico"],
+        canonical = "https://docs.sciml.ai/LabelledArrays/stable/"
+    ),
+    pages = pages
+)
 
-deploydocs(repo = "github.com/SciML/LabelledArrays.jl.git";
-           push_preview = true)
+deploydocs(
+    repo = "github.com/SciML/LabelledArrays.jl.git";
+    push_preview = true
+)

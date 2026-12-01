@@ -14,6 +14,11 @@ using LabelledArrays, Test, InteractiveUtils
     mat = rand(4, 3)
     @test mat * vals ≈ mat * [1.0, 2.0, 3.0]
     syms = (:a, :b, :c)
+    @test typeof(typeof(x)(undef, 3)) == typeof(x)
+
+    z = LabelledArrays.LArray{Float64, 1, Vector{Float64}, (x = 1:4, y = 5:8)}(undef, 8)
+    @test length(z) == 8
+    @test size(LabelledArrays.ArrayInterface.undefmatrix(z)) == (8, 8)
 
     for (i, s) in enumerate(syms)
         @show i, s
@@ -65,7 +70,7 @@ using LabelledArrays, Test, InteractiveUtils
     @test setindex!(x, 2, :a) == LVector(a = 2, b = 2, c = 3)
     @test setindex!(x, 2, :a) == LVector(a = 2, b = 2, c = 3)
     @test setindex!(LArray((2, 2), a = 1, b = 2, c = 3, d = 4), 1, :b) ==
-          LArray((2, 2), a = 1, b = 1, c = 3, d = 4)
+        LArray((2, 2), a = 1, b = 1, c = 3, d = 4)
 
     x = @LArray [1, 2, 3] (:a, :b, :c)
     y = @LArray [4, 5, 6] (:d, :e, :f)
@@ -73,6 +78,9 @@ using LabelledArrays, Test, InteractiveUtils
     @test vcat(x, y) == [1, 2, 3, 4, 5, 6]
 
     @test_throws ErrorException x.z
+
+    # Ref #93, #154
+    @test_broken @LVector [1, 2, 3] (:a, :b, :c)
 end
 
 @testset "Alternate array backends" begin
@@ -83,7 +91,7 @@ end
 
     s = similar(x)
     @test size(s) == size(x)
-    @test typeof(s.__x) == Array{Int64, 1}
+    @test typeof(s.__x) == Array{Int, 1}
     @test LabelledArrays.symnames(typeof(s)) == (:a, :b, :c, :d)
 end
 
@@ -183,4 +191,21 @@ end
     @test convert(AbstractVector{Int}, A) === A
     B = convert(AbstractVector{Float64}, A)
     @test B.b === 2.0
+
+    static = SLArray(A; b = 4)
+    @test static isa SLArray{Tuple{3}}
+    @test static.b == 4
+end
+
+@testset "DiffCache get_tmp with LArray" begin
+    using PreallocationTools, ForwardDiff
+    la = @LVector Float64 (:a, :b, :c)
+    la .= [1.0, 2.0, 3.0]
+    # Use chunk size 1 but pass Duals with chunk size 3 to trigger cache enlargement
+    dc = DiffCache(zeros(3), 1)
+    T = ForwardDiff.Dual{Nothing, Float64, 3}
+    dual_la = LArray{T, 1, Vector{T}, (:a, :b, :c)}(T.(la.__x))
+    result = get_tmp(dc, dual_la)
+    @test result isa LArray
+    @test eltype(result) === T
 end

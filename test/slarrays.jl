@@ -1,5 +1,6 @@
 using LabelledArrays, StaticArrays
 using Test, InteractiveUtils
+import ArrayInterface
 
 @testset "Basic interface" begin
     ABC = @SLVector (:a, :b, :c)
@@ -24,18 +25,21 @@ using Test, InteractiveUtils
 
     @test @inferred(similar_type(b, Float64)) === ABC_fl
     @test @inferred(similar_type(b, Float64, Size(1, 3))) ===
-          @SLArray Float64 (1, 3) (:a, :b, :c)
+        @SLArray Float64 (1, 3) (:a, :b, :c)
     @test @inferred(similar_type(b, Float64, Size(3, 3))) ===
-          SArray{Tuple{3, 3}, Float64, 2, 9}
+        SArray{Tuple{3, 3}, Float64, 2, 9}
 
-    @test typeof(@inferred(similar(b))) === LArray{Int, 1, Array{Int64, 1}, (:a, :b, :c)}
+    @test typeof(@inferred(similar(b))) === LArray{Int, 1, Array{Int, 1}, (:a, :b, :c)}
     @test typeof(@inferred(similar(b, Float64))) ===
-          LArray{Float64, 1, Array{Float64, 1}, (:a, :b, :c)}
+        LArray{Float64, 1, Array{Float64, 1}, (:a, :b, :c)}
     @test typeof(@inferred(similar(b, Size(1, 3)))) ===
-          LArray{Int, 2, Array{Int64, 2}, (:a, :b, :c)}
+        LArray{Int, 2, Array{Int, 2}, (:a, :b, :c)}
     @test typeof(@inferred(similar(b, Size(3, 3)))) === MArray{Tuple{3, 3}, Int, 2, 9}
 
     @test @inferred(copy(b)) === ABC_int(Tuple(b))
+
+    @test @inferred(ArrayInterface.restructure(b, SVector(1.0, 2.0, 3.0))) ===
+        ABC_fl(1.0, 2.0, 3.0)
 
     @test @inferred(broadcast(Float64, b)) === ABC_fl(Tuple(b))
     @test @inferred(broadcast(+, b, b)) === ABC_int(Tuple(b.__x .+ b.__x))
@@ -105,4 +109,12 @@ end
     @test convert(AbstractVector{Int}, A) === A
     B = convert(AbstractVector{Float64}, A)
     @test B.b === 2.0
+end
+
+@testset "recursive_unitless_eltype" begin
+    import RecursiveArrayTools
+    ABC = @SLVector (:a, :b, :c)
+    x = ABC(1.0, 2.0, 3.0)
+    result = RecursiveArrayTools.recursive_unitless_eltype(typeof(x))
+    @test result <: SLArray
 end
