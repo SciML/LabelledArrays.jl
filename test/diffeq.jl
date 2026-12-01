@@ -40,3 +40,22 @@ sol = solve(prob, Tsit5())
 @test typeof(prob.u0) == eltype(sol.u) == typeof(u0)
 @test prob.p === p
 @test sol[:, 10].x > 0
+
+decay(u, p, t) = typeof(u)(-u.x, -2 * u.y)
+function decay!(du, u, p, t)
+    du.x = -u.x
+    return du.y = -2 * u.y
+end
+
+@testset "labelled state matches the analytical solution" begin
+    problems = (
+        ODEProblem(decay, SLVector(x = 1.0, y = 2.0), (0.0, 1.0)),
+        ODEProblem(decay!, LVector(x = 1.0, y = 2.0), (0.0, 1.0)),
+    )
+    for prob in problems, alg in (Tsit5(), Rosenbrock23())
+        sol = solve(prob, alg; abstol = 1.0e-11, reltol = 1.0e-11)
+        @test sol.retcode == SciMLBase.ReturnCode.Success
+        @test typeof(sol.u[end]) === typeof(prob.u0)
+        @test [sol.u[end].x, sol.u[end].y] ≈ [exp(-1), 2 * exp(-2)] rtol = 1.0e-7
+    end
+end
