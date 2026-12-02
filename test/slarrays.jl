@@ -1,4 +1,4 @@
-using LabelledArrays, StaticArrays
+using LabelledArrays, StaticArrays, LinearAlgebra
 using Test, InteractiveUtils
 import ArrayInterface
 
@@ -16,7 +16,8 @@ import ArrayInterface
     @test b[3] == b.c
 
     @test_throws ErrorException b.d
-    @test_throws UndefVarError fill!(a, 1)
+    @test_throws ErrorException fill!(b, 7)
+    @test Tuple(b) === (1, 2, 3)
     @test typeof(b.__x) == SVector{3, Int}
 
     # Type stability tests
@@ -45,7 +46,25 @@ import ArrayInterface
     @test @inferred(broadcast(+, b, b)) === ABC_int(Tuple(b.__x .+ b.__x))
     @test @inferred(broadcast(+, b, 1.0)) === ABC_fl(Tuple(b.__x .+ 1.0))
 
-    @test @inferred(zero(b)) === ABC_int(zero(b))
+    @test @inferred(zero(b)) === ABC_int(0, 0, 0)
+end
+
+@testset "Tuple construction" begin
+    labels = (:first, :second)
+    inferred_eltype = @inferred SLArray{Tuple{2}, labels}((1, 2.5))
+    explicit_eltype = @inferred SLArray{Tuple{2}, Float64, labels}((1, 2))
+    for (x, values) in ((inferred_eltype, (1.0, 2.5)), (explicit_eltype, (1.0, 2.0)))
+        @test typeof(x) === SLArray{Tuple{2}, Float64, 1, 2, labels}
+        @test (x.first, x.second) === values
+    end
+end
+
+@testset "Static LU solve keeps labels" begin
+    A = @SMatrix [4.0 1.0; 2.0 3.0]
+    b = SLVector(first = 11.0, second = 13.0)
+    x = @inferred lu(A) \ b
+    @test typeof(x) === typeof(b)
+    @test [x.first, x.second] ≈ [2.0, 3.0]
 end
 
 @testset "NamedTuple conversion" begin
