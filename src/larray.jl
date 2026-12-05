@@ -436,3 +436,70 @@ function RecursiveArrayTools.recursive_unitless_eltype(
     }
     return LArray{typeof(one(T)), N, D, Syms}
 end
+
+"""
+    LabelledArrays.subset(x, selector)
+
+Project an `SLArray` or `LArray` onto the selected labels, returning a
+one-dimensional labelled array in selector order. An `LArray` result has
+its own vector storage.
+
+Use a tuple, `SVector`, or `SLVector` containing only symbols or only non-Boolean
+integers. Integer positions are 1-based ordinals in `symbols(x)`. For inference
+with known labels, use `Val(labels)` with a tuple of symbols.
+
+Invalid selector elements, duplicate labels, labels for slices, and `Val`
+selectors containing anything other than a tuple of symbols raise
+`ArgumentError`.
+
+```jldoctest
+julia> using LabelledArrays
+
+julia> x = SLVector(a = 1, b = 2, c = 3);
+
+julia> selected = LabelledArrays.subset(x, (3, 1));
+
+julia> (symbols(selected), Tuple(selected))
+((:c, :a), (3, 1))
+```
+"""
+function subset(x::Union{SLArray, LArray}, labels::Tuple{Vararg{Symbol}})
+    return subset(x, Val(labels))
+end
+
+function subset(x::Union{SLArray, LArray}, positions::Tuple{Integer, Vararg{Integer}})
+    any(i -> i isa Bool, positions) &&
+        throw(ArgumentError("subset does not accept Boolean positions"))
+    names = symbols(x)
+    labels = map(i -> names[i], positions)
+    if symnames(typeof(x)) isa Tuple{Vararg{Symbol}} && allunique(labels)
+        return _subset(x, Val(labels), positions)
+    end
+    return subset(x, Val(labels))
+end
+
+function subset(
+        x::Union{SLArray, LArray},
+        selector::Union{StaticArrays.SVector, SLArray{<:Any, <:Any, 1}}
+    )
+    return subset(x, Tuple(selector))
+end
+
+function subset(::Union{SLArray, LArray}, ::Union{Tuple, AbstractVector})
+    throw(ArgumentError("subset requires a tuple, SVector, or SLVector of symbols or non-Boolean integers"))
+end
+
+function subset(x::Union{SLArray, LArray}, selector::Val{labels}) where {labels}
+    labels isa Tuple{Vararg{Symbol}} ||
+        throw(ArgumentError("subset requires a tuple of symbols in Val"))
+    allunique(labels) || throw(ArgumentError("subset requires distinct labels"))
+    mapping = symnames(typeof(x))
+    if mapping isa NamedTuple && !all(label -> mapping[label] isa Union{Integer, CartesianIndex}, labels)
+        throw(ArgumentError("subset requires each selected label to name one element"))
+    end
+    return _subset(x, selector, map(Val, labels))
+end
+
+function _subset(x::LArray{T}, ::Val{labels}, indices) where {T, labels}
+    return LArray{labels}(T[x[i] for i in indices])
+end

@@ -128,6 +128,18 @@ julia> z.a
  4
 ```
 
+Use `LabelledArrays.subset` to select entries in the requested order and keep
+their labels. Integer positions refer to the order of `symbols(x)`.
+
+```julia
+julia> x = SLVector(a = 1, b = 2, c = 3);
+
+julia> selected = LabelledArrays.subset(x, (:c, :a));
+
+julia> (symbols(selected), Tuple(selected))
+((:c, :a), (3, 1))
+```
+
 ## LArrays
 
 The `LArrays`s are fully mutable arrays with labels. There is no performance

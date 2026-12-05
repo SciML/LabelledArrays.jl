@@ -19,6 +19,7 @@ AllocCheck = "0.2"
 ArrayInterface = "7.25"
 ChainRulesCore = "1.26"
 ChainRulesTestUtils = "1"
+DataFrames = "1"
 ForwardDiff = "1.1"
 InteractiveUtils = "1"
 LinearAlgebra = "1"
@@ -37,6 +38,7 @@ julia = "1.10"
 [extras]
 AllocCheck = "9b6a8646-10ed-4001-bbdc-1d2f46dfbb1a"
 ChainRulesTestUtils = "cdddcdb0-9152-4a09-a978-84456f9df70a"
+DataFrames = "a93c6f00-e57d-5684-b7b6-d8193f3e46c0"
 InteractiveUtils = "b77e0a4c-d291-57a0-90e8-8db25a27a240"
 OrdinaryDiffEq = "1dea7af3-3e70-54e6-95c3-0bf5283fa5ed"
 RecursiveArrayTools = "731186ca-8d62-57ce-b412-fbd966d074cd"
@@ -46,4 +48,4 @@ SciMLTesting = "09d9d899-5365-40a9-917a-5f67fddea283"
 Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
 
 [targets]
-test = ["Test", "OrdinaryDiffEq", "InteractiveUtils", "ChainRulesTestUtils", "AllocCheck", "SciMLBase", "SafeTestsets", "SciMLTesting"]
+test = ["Test", "DataFrames", "OrdinaryDiffEq", "InteractiveUtils", "ChainRulesTestUtils", "AllocCheck", "SciMLBase", "SafeTestsets", "SciMLTesting"]

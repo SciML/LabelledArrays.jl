@@ -157,6 +157,10 @@ export @SLSliced, @LSliced
 
 export symbols, dimSymbols, rowSymbols, colSymbols
 
+@static if VERSION >= v"1.11"
+    eval(Expr(:public, :subset))
+end
+
 include("precompilation.jl")
 
 end # module
