@@ -23,8 +23,6 @@ include("diffeqarray.jl")
     end
 end
 
-using MacroTools: MacroTools
-
 struct PrintWrapper{T, N, F, X <: AbstractArray{T, N}} <: AbstractArray{T, N}
     f::F
     x::X
