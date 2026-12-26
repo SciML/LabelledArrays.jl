@@ -51,12 +51,6 @@ function Base.convert(
 end
 Base.keys(x::SLArray{S, T, N, L, Syms}) where {S, T, N, L, Syms} = Syms
 
-function StaticArrays.similar_type(
-        ::Type{SLArray{S, T, N, L, Syms}}, T2,
-        ::Size{S}
-    ) where {S, T, N, L, Syms}
-    return SLArray{S, T2, N, L, Syms}
-end
 function RecursiveArrayTools.recursive_unitless_eltype(a::Type{T}) where {T <: SLArray}
     return StaticArrays.similar_type(a, RecursiveArrayTools.recursive_unitless_eltype(eltype(a)))
 end
