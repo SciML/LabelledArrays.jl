@@ -54,15 +54,17 @@ using LabelledArrays, DataFrames, StaticArrays, Test
         end
     end
 
-    @testset "Integer positions distinguish repeated source labels" begin
-        for make_vector in (LVector, SLVector)
-            source = vcat(make_vector(a = 11), make_vector(a = 22))
+    @testset "Integer positions select the corresponding entry" begin
+        for (source, label, duplicate_positions) in (
+                (vcat(LVector(a = 11), LVector(b = 22)), :b, (2, 2)),
+                (vcat(SLVector(a = 11), SLVector(a = 22)), :a, (1, 2)),
+            )
             for selector in ((2,), SVector(2), SLVector(i = 2))
                 result = LabelledArrays.subset(source, selector)
-                @test symbols(result) === (:a,)
+                @test symbols(result) === (label,)
                 @test Tuple(result) === (22,)
             end
-            @test_throws ArgumentError LabelledArrays.subset(source, (1, 2))
+            @test_throws ArgumentError LabelledArrays.subset(source, duplicate_positions)
         end
     end
 
