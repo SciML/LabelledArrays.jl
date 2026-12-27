@@ -199,6 +199,7 @@ end
 
 @testset "DiffCache get_tmp with LArray" begin
     using PreallocationTools, ForwardDiff
+    @test Base.get_extension(LabelledArrays, :LabelledArraysPreallocationToolsExt) !== nothing
     la = @LVector Float64 (:a, :b, :c)
     la .= [1.0, 2.0, 3.0]
     # Use chunk size 1 but pass Duals with chunk size 3 to trigger cache enlargement
@@ -208,4 +209,5 @@ end
     result = get_tmp(dc, dual_la)
     @test result isa LArray
     @test eltype(result) === T
+    @test symbols(result) === symbols(dual_la)
 end
