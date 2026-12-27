@@ -20,8 +20,15 @@ julia> x.right = 3; x[:right]
 """
 struct LArray{T, N, D <: AbstractArray{T, N}, Syms} <: DenseArray{T, N}
     __x::D
-    LArray{Syms}(__x) where {Syms} = new{eltype(__x), ndims(__x), typeof(__x), Syms}(__x)
-    LArray{T, N, D, Syms}(__x) where {T, N, D, Syms} = new{T, N, D, Syms}(__x)
+    function LArray{Syms}(__x) where {Syms}
+        return LArray{eltype(__x), ndims(__x), typeof(__x), Syms}(__x)
+    end
+    function LArray{T, N, D, Syms}(__x) where {T, N, D, Syms}
+        if Syms isa Tuple{Vararg{Symbol}} && !allunique(Syms)
+            throw(ArgumentError(lazy"LArray labels must be unique, got $Syms"))
+        end
+        return new{T, N, D, Syms}(__x)
+    end
 end
 
 function LArray{T, N, D, Syms}(::UndefInitializer, n::Integer) where {T, N, D, Syms}

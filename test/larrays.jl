@@ -83,6 +83,16 @@ using LabelledArrays, Test, InteractiveUtils
     @test_broken @LVector [1, 2, 3] (:a, :b, :c)
 end
 
+@testset "Duplicate LArray labels" begin
+    @test_throws ArgumentError [LVector(test = 1); LVector(test = 2)]
+    @test_throws ArgumentError LArray{(:a, :b, :a)}([1, 2, 3])
+    @test_throws ArgumentError LArray{Int, 1, Vector{Int}, (:a, :a)}([1, 2])
+
+    x = @inferred vcat(LVector(a = 1), LVector(b = 2))
+    @test symbols(x) === (:a, :b)
+    @test Tuple(x) === (1, 2)
+end
+
 @testset "Alternate array backends" begin
     v = view([1 2 3 4 5 6 7 8], 3:6)
     x = LArray{(:a, :b, :c, :d)}(v)
