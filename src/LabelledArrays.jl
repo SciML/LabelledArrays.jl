@@ -3,7 +3,7 @@ module LabelledArrays
 using LinearAlgebra: LinearAlgebra
 using StaticArrays: StaticArrays, MArray, SArray, Size, SOneTo, StaticArray, StaticVector
 using ArrayInterface: ArrayInterface
-import RecursiveArrayTools, PreallocationTools, ForwardDiff
+import RecursiveArrayTools
 
 include("slarray.jl")
 include("larray.jl")
@@ -78,21 +78,6 @@ lenfun(::Symbol) = 1
 function ArrayInterface.undefmatrix(x::LArray{T, N, D, Syms}) where {T, N, D, Syms}
     n = sum(lenfun, Syms)
     return similar(x.__x, n, n)
-end
-
-function PreallocationTools.get_tmp(
-        dc::PreallocationTools.DiffCache,
-        u::LArray{T, N, D, Syms}
-    ) where {
-        T <: ForwardDiff.Dual,
-        N, D, Syms,
-    }
-    nelem = div(sizeof(T), sizeof(eltype(dc.dual_du))) * length(dc.du)
-    if nelem > length(dc.dual_du)
-        PreallocationTools.enlargediffcache!(dc, nelem)
-    end
-    _x = ArrayInterface.restructure(dc.du, reinterpret(T, view(dc.dual_du, 1:nelem)))
-    return LArray{T, N, D, Syms}(_x)
 end
 
 function _removed_labelled_slices_error(name)
