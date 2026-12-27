@@ -138,6 +138,32 @@ end
     @test zs[[:c, :a]] == [3.0, 1.0]
 end
 
+@testset "Vector of symbol indices" begin
+    x = LArray{(:a, :b, :b)}([1, 2, 3])
+    selected = [:b, :a, :b]
+    @test @inferred(x[selected]) == [2, 1, 2]
+    @test @inferred(x[view(selected, 1:2)]) == [2, 1]
+    @test @inferred(x[Symbol[]]) isa Vector{Int}
+    @test isempty(x[Symbol[]])
+    @test_throws ErrorException("type $(typeof(x)) has no field missing") x[[:missing]]
+
+    named = LArray{(a = 1, b = CartesianIndex(2, 2))}([1 3; 2 4])
+    @test @inferred(named[[:b, :a]]) == [4, 1]
+    @test_throws "has no field" named[[:missing]]
+
+    slices = LArray{(a = 1:2, b = (2, :), c = 4)}([1 3; 2 4])
+    @test slices[[:c, :c]] == [4, 4]
+    gathered = slices[[:b, :c, :a]]
+    @test gathered[1] === view(slices.__x, 2, :)
+    @test gathered[2] === 4
+    @test gathered[3] isa SubArray
+    @test gathered[3] == [1, 2]
+    gathered[3][1] = 9
+    @test slices[1] == 9
+    @test slices[Symbol[]] isa Vector{Any}
+    @test_throws "has no field" slices[[:missing]]
+end
+
 @testset "Explicit indices" begin
     z = @LArray [1.0, 2.0, 3.0] (a = 1:2, b = 3)
     @test z * z' isa Array
