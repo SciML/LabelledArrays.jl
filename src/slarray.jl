@@ -235,7 +235,7 @@ end
 
 # Note: This could in the future return an SLArray with the right names
 Base.@propagate_inbounds function Base.getindex(x::SLArray, s::AbstractVector{Symbol})
-    return _getindex_labels(x, symnames(typeof(x)), s)
+    return _getindex_labels(x, s)
 end
 
 function Base.vcat(

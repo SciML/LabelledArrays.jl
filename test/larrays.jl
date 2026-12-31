@@ -164,6 +164,16 @@ end
     @test_throws "has no field" slices[[:missing]]
 end
 
+@testset "Short gathers from wide label tuples" begin
+    names = Symbol.(:label, 1:4096)
+    x = LArray{Tuple(names)}(collect(1:4096))
+    selected = names[[4096, 4095, 4096]]
+    @test x[selected] == [4096, 4095, 4096]
+    # The warmed gather should not copy the full schema.
+    @test (@allocated x[selected]) < sizeof(names)
+    @test_throws ErrorException x[[:missing]]
+end
+
 @testset "Explicit indices" begin
     z = @LArray [1.0, 2.0, 3.0] (a = 1:2, b = 3)
     @test z * z' isa Array

@@ -142,7 +142,7 @@ Base.@propagate_inbounds Base.setindex!(x::LArray, v, s::Symbol) = setindex!(x, 
 end
 
 Base.@propagate_inbounds function Base.getindex(x::LArray, s::AbstractVector{Symbol})
-    return _getindex_labels(x, symnames(typeof(x)), s)
+    return _getindex_labels(x, s)
 end
 
 function Base.similar(
