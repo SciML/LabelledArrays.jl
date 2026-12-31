@@ -27,8 +27,8 @@ end
 
 Base.@propagate_inbounds function _getindex_labels(x, selected)
     labels = symnames(typeof(x))
-    # For wide tuples, repeated linear scans cost more than cached scalar dispatch.
-    if labels isa Tuple && length(labels) > 256
+    # Dynamic lookup in explicit maps becomes costly sooner than tuple search.
+    if length(labels) > (labels isa NamedTuple ? 64 : 256)
         return [getindex(x, s) for s in selected]
     end
     return [_getindex_label(x, labels, s) for s in selected]

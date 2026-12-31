@@ -172,6 +172,10 @@ end
     # The warmed gather should not copy the full schema.
     @test (@allocated x[selected]) < sizeof(names)
     @test_throws ErrorException x[[:missing]]
+
+    reversed = NamedTuple{Tuple(names[1:512])}(Tuple(512:-1:1))
+    mapped = LArray{reversed}(collect(1:512))
+    @test mapped[names[[512, 511, 512, 1]]] == [1, 2, 1, 512]
 end
 
 @testset "Explicit indices" begin
