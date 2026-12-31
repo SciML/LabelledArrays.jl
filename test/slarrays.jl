@@ -91,6 +91,29 @@ end
     @test ret == (:a, :b, :c)
 end
 
+@testset "Vector of symbol indices" begin
+    x = SLArray{Tuple{3}, (:a, :b, :b)}((1, 2, 3))
+    @test @inferred(x[[:b, :a, :b]]) == [2, 1, 2]
+    @test @inferred(x[Symbol[]]) isa Vector{Int}
+    @test isempty(x[Symbol[]])
+    @test x[SVector(:b, :a)] isa SizedVector{2, Int}
+    @test x[SVector(:b, :a)] == [2, 1]
+    @test_throws ErrorException("type $(typeof(x)) has no field missing") x[[:missing]]
+
+    named = SLArray{Tuple{2, 2}, (a = 1, b = CartesianIndex(2, 2))}((1, 2, 3, 4))
+    @test @inferred(named[[:b, :a]]) == [4, 1]
+    @test_throws "has no field" named[[:missing]]
+
+    slices = SLArray{Tuple{2, 2}, (a = 1:2, b = (2, :), c = 4)}((1, 2, 3, 4))
+    @test slices[[:c, :c]] == [4, 4]
+    gathered = slices[[:b, :c, :a]]
+    @test gathered[1] === view(slices.__x, 2, :)
+    @test gathered[2] === 4
+    @test gathered[3] === view(slices.__x, 1:2)
+    @test slices[Symbol[]] isa Vector{Any}
+    @test_throws "has no field" slices[[:missing]]
+end
+
 @testset "Explicit indices" begin
     Arr = @SLVector (a = 1:2, b = 3)
     z = Arr(1.0, 2.0, 3.0)

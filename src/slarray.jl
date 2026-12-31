@@ -234,8 +234,8 @@ Base.@propagate_inbounds function Base.getindex(
 end
 
 # Note: This could in the future return an SLArray with the right names
-Base.@propagate_inbounds function Base.getindex(x::SLArray, s::AbstractArray{Symbol, 1})
-    return [getindex(x, si) for si in s]
+Base.@propagate_inbounds function Base.getindex(x::SLArray, s::AbstractVector{Symbol})
+    return _getindex_labels(x, s)
 end
 
 function Base.vcat(

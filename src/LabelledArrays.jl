@@ -11,6 +11,8 @@ include("chainrules.jl")
 include("diffeqarray.jl")
 
 # Common
+@noinline _missing_label(x, s) = error("type $(typeof(x)) has no field $(s)")
+
 @generated function __getindex(x::Union{LArray, SLArray}, ::Val{s}) where {s}
     syms = symnames(x)
     idx = syms isa NamedTuple ? syms[s] : findfirst(y -> y == s, syms)
@@ -22,6 +24,29 @@ include("diffeqarray.jl")
         :(Base.@_propagate_inbounds_meta; @views getfield(x, :__x)[$idx])
     end
 end
+
+Base.@propagate_inbounds function _getindex_labels(x, selected)
+    labels = symnames(typeof(x))
+    # Dynamic lookup in explicit maps becomes costly sooner than tuple search.
+    if length(labels) > (labels isa NamedTuple ? 64 : 256)
+        return [getindex(x, s) for s in selected]
+    end
+    return [_getindex_label(x, labels, s) for s in selected]
+end
+
+Base.@propagate_inbounds function _getindex_label(x, labels::Tuple{Vararg{Symbol}}, s)
+    i = findfirst(==(s), labels)
+    i === nothing && _missing_label(x, s)
+    return getfield(x, :__x)[i]
+end
+
+Base.@propagate_inbounds function _getindex_label(x, labels::NamedTuple, s)
+    i = labels[s]
+    i isa Union{Integer, CartesianIndex} && return getfield(x, :__x)[i]
+    return getindex(x, s)
+end
+
+Base.@propagate_inbounds _getindex_label(x, labels, s) = getindex(x, s)
 
 using MacroTools: MacroTools
 
