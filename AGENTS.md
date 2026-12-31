@@ -1,9 +1,9 @@
-<!-- sciml-agents-guide v0.2.1 sha256:ba4d2d5b52b1 generated, do not edit; repository rules are in AGENTS.repo.md -->
-# Agent guide for LabelledArrays.jl
+<!-- sciml-agents-guide v1.0.3 sha256:0xc90e8df455d3 generated, do not edit; repository rules are in AGENTS.repo.md -->
+# SciML agent guide
 
-This repository has no rules of its own yet. When it does, they are in `AGENTS.repo.md`, and they win where they differ from this file.
+Rules for this repository alone are in `AGENTS.repo.md`; read it too. Where they differ, `AGENTS.repo.md` wins.
 
-_SciML shared guide v0.2.1, generated from the guide the SciML maintainers share across the SciML and JuliaSymbolics repositories. The whole file is replaced at each update, so do not edit it: to change it, open an issue in this repository._
+_SciML shared guide v1.0.3, generated from the guide the SciML maintainers share across the SciML and JuliaSymbolics repositories. To change it, open an issue in this repository._
 
 This guide is for anyone writing or reviewing code in this repository, people and coding agents alike. It says what maintainers expect from a pull request and how the automated review works.
 
@@ -99,7 +99,7 @@ The SciML maintainers run an automated system, SciMLFactory, that reviews pull r
 - **Commands.** Post these at the start of a line, as plain text (not in backticks or a quote):
   - `/factory review` asks for a review of the current head.
   - `/factory fix` lets it push fixes to your branch.
-  - `/factory hands-off` stops it pushing and re-reviewing until you post `/factory review` or `/factory fix`.
+  - `/factory hands-off`, from the author or anyone with write access, stops its pushes, fixes and automatic reviews until `/factory resume`. `/factory review` still gets one review.
   - `/human <question>` asks for a maintainer; `/human override <reason>` contests one of its decisions.
   - In Git Bash, type `//factory review` or set `MSYS_NO_PATHCONV=1`.
 - **Reviews.** Each review names its round and the commit it read, and ends with a verdict:
